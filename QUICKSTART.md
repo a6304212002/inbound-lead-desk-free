@@ -1,5 +1,17 @@
 # Quickstart
 
+Get the free files first, using either method:
+
+1. Clone with Git:
+
+```bash
+git clone https://github.com/a6304212002/inbound-lead-desk-free.git
+```
+
+2. Or, if you do not use Git, open https://github.com/a6304212002/inbound-lead-desk-free, click **Code**, then **Download ZIP**. Unzip the archive and work from the unzipped folder.
+
+Then continue with these steps:
+
 1. Import `sheets/inbound-lead-desk-free-sheets.xlsx` into Google Sheets, or create tabs from the CSV files. Keep the column names unchanged.
 2. In n8n, import `workflows/free-1-intake.json`, `workflows/free-2-score-route.json`, and `workflows/free-3-overdue-reminder.json`.
 3. Connect Google Sheets and Gmail credentials on each service node. The exported files do not include credentials.

@@ -4,6 +4,20 @@ Open guide and free workflows for handling **your own inbound leads** in n8n and
 
 No scraping. This project only processes enquiries sent to you through your own forms, webhooks, or spreadsheets.
 
+## Get the free files
+
+Use either method. Both give you the same MIT files from `https://github.com/a6304212002/inbound-lead-desk-free`.
+
+1. Clone with Git:
+
+```bash
+git clone https://github.com/a6304212002/inbound-lead-desk-free.git
+```
+
+2. Or, if you do not use Git, open https://github.com/a6304212002/inbound-lead-desk-free, click **Code**, then **Download ZIP**. Unzip the archive and use the files inside.
+
+After you have the files, follow `QUICKSTART.md`.
+
 **Need owner assignment, Slack alerts, reply drafts, or a weekly digest?**  
 The paid packs are a one-time purchase on Gumroad: [Inbound Lead Desk for n8n](https://grokbotuser62.gumroad.com/l/inbound-lead-desk-n8n). Standard is `$29` and Pro is `$49`. Each edition is an independent ZIP download.
 
