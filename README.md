@@ -4,15 +4,83 @@ Open guide and free workflows for handling **your own inbound leads** in n8n and
 
 No scraping. This project only processes enquiries sent to you through your own forms, webhooks, or spreadsheets.
 
+**Need owner assignment, Slack alerts, reply drafts, or a weekly digest?**  
+The paid packs are a one-time purchase on Gumroad: [Inbound Lead Desk for n8n](https://grokbotuser62.gumroad.com/l/inbound-lead-desk-n8n). Standard is `$29` and Pro is `$49`. Each edition is an independent ZIP download.
+
 ## Free templates
 
-| Template | What it does |
-| --- | --- |
-| Free 1, Inbound Lead Intake | Validates, deduplicates, and logs form leads |
-| Free 2, Score and Route | Scores new leads with editable rules and routes them |
-| Free 3, Overdue Reminder | Reminds internal owners about leads with no follow-up |
+| Template | File | What it does |
+| --- | --- | --- |
+| Free 1, Inbound Lead Intake | `workflows/free-1-intake.json` | Accepts a website webhook or the n8n Form Trigger, validates the submission, deduplicates by normalized email, writes Google Sheets, and emails the owner about a new lead |
+| Free 2, Score and Route | `workflows/free-2-score-route.json` | Scores `new` leads with editable rules, routes them to qualified, review, or low_fit, and sends one qualified digest |
+| Free 3, Overdue Reminder | `workflows/free-3-overdue-reminder.json` | On weekday mornings, finds open leads past follow-up, sends one internal reminder digest, and skips leads already reminded that local date |
 
-Workflow files are in `workflows/`. Sheet templates are in `sheets/`.
+Sheet templates are in `sheets/`. Setup steps are in `QUICKSTART.md`.
+
+Free 1 webhook responses use the last node's JSON, such as `{ "ok": true, "result": "created" }`, plus the matching duplicate, replayed, or rejected result. The n8n Form Trigger is a separate intake path. If you leave the webhook without authentication, anyone who knows the URL can submit data.
+
+## How the free workflows fit together
+
+```mermaid
+flowchart LR
+  subgraph intake["free-1-intake.json"]
+    WH["Website webhook"]
+    FT["n8n Form Trigger"]
+    ND["Normalize and dedupe"]
+    WH --> ND
+    FT --> ND
+  end
+
+  subgraph sheet["Google Sheet, 3 tabs"]
+    L["Leads"]
+    A["Activity_Log"]
+    E["Error_Log"]
+  end
+
+  subgraph score["free-2-score-route.json"]
+    S2["Hourly schedule or manual run"]
+    SC["Rule scoring and routing"]
+    QD["Qualified digest by Gmail"]
+    S2 --> SC --> QD
+  end
+
+  subgraph remind["free-3-overdue-reminder.json"]
+    S3["Weekday schedule"]
+    OC["Overdue check and same-day idempotency"]
+    RD["Reminder digest by Gmail"]
+    S3 --> OC --> RD
+  end
+
+  ND --> L
+  ND --> A
+  ND --> E
+  ND --> GM1["Gmail: new lead or incomplete submission"]
+  SC --> L
+  SC --> A
+  SC --> E
+  OC --> L
+  OC --> A
+  OC --> E
+```
+
+Free 1 writes new or updated leads. Free 2 reads rows with status `new`. Free 3 reads open rows and records the local reminder date after a successful digest.
+
+## Free vs Standard vs Pro
+
+| Capability | Free MIT | Standard `$29` | Pro `$49` |
+| --- | --- | --- | --- |
+| Workflow count | 3 | 4 | 6 |
+| Google Sheets tabs | 3: Leads, Activity_Log, Error_Log | 5: those tabs plus Owner_Routing and Config | 5: those tabs plus Owner_Routing and Config |
+| Intake and dedupe | Webhook + Form Trigger | Webhook + Form Trigger | Webhook + Form Trigger |
+| Scoring and routing | Yes, rules in the Set node | Yes, rules in Config | Yes, rules in Config |
+| Owner assignment | No | Yes, `Owner_Routing` tab | Yes, `Owner_Routing` tab, with country match and open-lead share |
+| Overdue follow-up reminders | Yes, includes status `new` | Yes, status `scored` or `assigned` | Yes, plus optional per-owner digest |
+| Slack notifications | No | Yes, on intake | Yes, on intake and the weekly digest |
+| Optional AI fit reason and reply draft | No | No | Yes, bring your own LLM key, default off |
+| Weekly operations digest | No | No | Yes |
+| License | MIT | Single-company commercial license | Single-company commercial license |
+
+The paid packs keep the same `ild-1` column names, so a sheet started from the free templates can move to Standard or Pro without renaming columns. Paid files, commercial licenses, and ZIP archives are not part of this repository.
 
 ## Sheet structure
 
@@ -55,6 +123,8 @@ Gmail dot and plus-tag variants are treated as different emails.
 ## Full pack
 
 A separate paid pack adds owner assignment with follow-up deadlines. The six-workflow edition also adds reply drafts and a weekly summary, using the same sheet structure. Those files are not part of this repository.
+
+Buy Standard or Pro here: [https://grokbotuser62.gumroad.com/l/inbound-lead-desk-n8n](https://grokbotuser62.gumroad.com/l/inbound-lead-desk-n8n).
 
 ## License
 
