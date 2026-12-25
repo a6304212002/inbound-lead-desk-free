@@ -180,6 +180,7 @@
         }
       },
       "alwaysOutputData": true,
+      "executeOnce": true,
       "retryOnFail": true,
       "maxTries": 3,
       "waitBetweenTries": 2000,
@@ -218,6 +219,7 @@
         }
       },
       "alwaysOutputData": true,
+      "executeOnce": true,
       "retryOnFail": true,
       "maxTries": 3,
       "waitBetweenTries": 2000,
@@ -765,6 +767,23 @@
       "id": "9e11a45b-66a6-4f38-afe5-e31879dbc2dc"
     },
     {
+      "name": "Prepare reminder log",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const rows = $('Build reminder updates').all().map((i) => i.json || {}).filter((r) => r.lead_id);\nreturn rows.map((row) => ({ json: {\n  activity_id: row.activity_id || '',\n  occurred_at: row.occurred_at || new Date().toISOString(),\n  idempotency_key: row.idempotency_key || '',\n  lead_id: row.lead_id || '',\n  workflow: row.workflow || '',\n  event_type: row.event_type || 'reminder_sent',\n  detail: row.detail || 'Reminder digest sent',\n  execution_id: row.execution_id || '',\n} }));\n"
+      },
+      "notes": "Run Once for All Items. Writes Activity_Log columns only.",
+      "onError": "continueErrorOutput",
+      "position": [
+        3380,
+        200
+      ],
+      "id": "372c4618-9e1d-4eec-a7ae-3b5c43e8961f"
+    },
+    {
       "name": "Log reminders",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.7,
@@ -797,7 +816,7 @@
       "waitBetweenTries": 2000,
       "onError": "continueErrorOutput",
       "position": [
-        3380,
+        3640,
         200
       ],
       "id": "cbdc7342-75c7-4e65-acb6-0adba52983cb"
@@ -814,7 +833,7 @@
       "notes": "Run Once for All Items.",
       "onError": "continueErrorOutput",
       "position": [
-        3640,
+        3900,
         200
       ],
       "id": "05e75cff-6abb-4295-a195-8c75e4dc99d2"
@@ -852,7 +871,7 @@
       "waitBetweenTries": 2000,
       "onError": "continueErrorOutput",
       "position": [
-        3900,
+        4160,
         200
       ],
       "id": "03638335-6dfe-46eb-a134-e32213d37275"
@@ -866,7 +885,7 @@
         "errorMessage": "Error_Log could not be written"
       },
       "position": [
-        4160,
+        4420,
         200
       ],
       "id": "bc32e43e-ad0d-4be6-a3df-0eb9d58aa3ed"
@@ -883,7 +902,7 @@
       "notes": "Run Once for All Items.",
       "onError": "continueErrorOutput",
       "position": [
-        4420,
+        4680,
         200
       ],
       "id": "4e941821-ee8e-45c4-a777-a2e4c099e7a0"
@@ -1062,6 +1081,24 @@
       ]
     },
     "Mark reminder sent": {
+      "main": [
+        [
+          {
+            "node": "Prepare reminder log",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Format service error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare reminder log": {
       "main": [
         [
           {

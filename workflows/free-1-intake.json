@@ -191,7 +191,7 @@
       "parameters": {
         "httpMethod": "POST",
         "path": "inbound-lead-free",
-        "responseMode": "responseNode",
+        "responseMode": "lastNode",
         "options": {}
       },
       "position": [
@@ -1054,7 +1054,7 @@
       "parameters": {
         "mode": "runOnceForAllItems",
         "language": "javaScript",
-        "jsCode": "function parseWhen(value) {\n  if (value === null || value === undefined || value === '') return null;\n  if (typeof value === 'number' && Number.isFinite(value)) {\n    const ms = Math.round((value - 25569) * 86400 * 1000);\n    const d = new Date(ms);\n    return Number.isNaN(d.getTime()) ? null : d;\n  }\n  const s = String(value).trim();\n  if (!s) return null;\n  if (/^\\d+(\\.\\d+)?$/.test(s)) {\n    const n = Number(s);\n    const ms = Math.round((n - 25569) * 86400 * 1000);\n    const d = new Date(ms);\n    return Number.isNaN(d.getTime()) ? null : d;\n  }\n  const d = new Date(s);\n  return Number.isNaN(d.getTime()) ? null : d;\n}\nfunction zonedParts(date, timeZone) {\n  const fmt = new Intl.DateTimeFormat('en-US', {\n    timeZone: timeZone || 'UTC',\n    year: 'numeric', month: '2-digit', day: '2-digit', weekday: 'short',\n    hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23'\n  });\n  const parts = {};\n  for (const p of fmt.formatToParts(date)) parts[p.type] = p.value;\n  return parts;\n}\nfunction localDate(date, timeZone) {\n  const p = zonedParts(date, timeZone);\n  return p.year + '-' + p.month + '-' + p.day;\n}\nfunction localWeekday(date, timeZone) {\n  return zonedParts(date, timeZone).weekday;\n}\nfunction isoWeekKeyFromYmd(ymd) {\n  const bits = String(ymd).split('-').map(Number);\n  const date = new Date(Date.UTC(bits[0], bits[1] - 1, bits[2]));\n  const day = date.getUTCDay() || 7;\n  date.setUTCDate(date.getUTCDate() + 4 - day);\n  const yearStart = new Date(Date.UTC(date.getUTCFullYear(), 0, 1));\n  const week = Math.ceil((((date - yearStart) / 86400000) + 1) / 7);\n  return date.getUTCFullYear() + '-W' + String(week).padStart(2, '0');\n}\nfunction addHoursSkippingWeekend(start, hours, timeZone, businessOnly) {\n  let remaining = Number(hours) || 0;\n  let cursor = new Date(start.getTime());\n  while (remaining > 0) {\n    cursor = new Date(cursor.getTime() + 3600000);\n    if (businessOnly) {\n      const wd = localWeekday(cursor, timeZone);\n      if (wd === 'Sat' || wd === 'Sun') continue;\n    }\n    remaining -= 1;\n  }\n  return cursor;\n}\nfunction truthy(v) {\n  const s = String(v == null ? '' : v).trim().toUpperCase();\n  return s === 'TRUE' || s === 'YES' || s === '1';\n}\nfunction blank(v) {\n  return v === null || v === undefined || String(v).trim() === '';\n}\n\nconst row = $input.first().json || {};\nconst now = nowStamp();\nfunction nowStamp() { return new Date().toISOString(); }\nreturn [{ json: {\n  lead_id: row.lead_id,\n  email_normalized: row.email_normalized,\n  email_raw: row.email_raw,\n  full_name: row.full_name,\n  company: row.company || '',\n  phone: row.phone || '',\n  country: row.country || '',\n  company_size: row.company_size || '',\n  message: row.message || '',\n  source: row.source || '',\n  utm_source: row.utm_source || '',\n  utm_campaign: row.utm_campaign || '',\n  consent: row.consent || '',\n  first_seen_at: now,\n  last_seen_at: now,\n  submission_count: 1,\n  status: 'new',\n  score: '',\n  score_reasons: '',\n  route: '',\n  scored_at: '',\n  ai_fit_reason: '',\n  owner_id: '',\n  owner_email: '',\n  assigned_at: '',\n  followup_due_at: '',\n  last_contacted_at: '',\n  last_reminder_date: '',\n  reminder_count: '',\n  reply_draft_id: '',\n  reply_draft_created_at: '',\n  outcome: '',\n  notes: '',\n  updated_at: now,\n  schema_version: 'ild-1',\n  from_webhook: row.from_webhook,\n  notify_email: row.notify_email,\n  notify_channel: row.notify_channel || 'email',\n  slack_channel_id: row.slack_channel_id || '',\n  result: 'created',\n} }];\n"
+        "jsCode": "function parseWhen(value) {\n  if (value === null || value === undefined || value === '') return null;\n  if (typeof value === 'number' && Number.isFinite(value)) {\n    const ms = Math.round((value - 25569) * 86400 * 1000);\n    const d = new Date(ms);\n    return Number.isNaN(d.getTime()) ? null : d;\n  }\n  const s = String(value).trim();\n  if (!s) return null;\n  if (/^\\d+(\\.\\d+)?$/.test(s)) {\n    const n = Number(s);\n    const ms = Math.round((n - 25569) * 86400 * 1000);\n    const d = new Date(ms);\n    return Number.isNaN(d.getTime()) ? null : d;\n  }\n  const d = new Date(s);\n  return Number.isNaN(d.getTime()) ? null : d;\n}\nfunction zonedParts(date, timeZone) {\n  const fmt = new Intl.DateTimeFormat('en-US', {\n    timeZone: timeZone || 'UTC',\n    year: 'numeric', month: '2-digit', day: '2-digit', weekday: 'short',\n    hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23'\n  });\n  const parts = {};\n  for (const p of fmt.formatToParts(date)) parts[p.type] = p.value;\n  return parts;\n}\nfunction localDate(date, timeZone) {\n  const p = zonedParts(date, timeZone);\n  return p.year + '-' + p.month + '-' + p.day;\n}\nfunction localWeekday(date, timeZone) {\n  return zonedParts(date, timeZone).weekday;\n}\nfunction isoWeekKeyFromYmd(ymd) {\n  const bits = String(ymd).split('-').map(Number);\n  const date = new Date(Date.UTC(bits[0], bits[1] - 1, bits[2]));\n  const day = date.getUTCDay() || 7;\n  date.setUTCDate(date.getUTCDate() + 4 - day);\n  const yearStart = new Date(Date.UTC(date.getUTCFullYear(), 0, 1));\n  const week = Math.ceil((((date - yearStart) / 86400000) + 1) / 7);\n  return date.getUTCFullYear() + '-W' + String(week).padStart(2, '0');\n}\nfunction addHoursSkippingWeekend(start, hours, timeZone, businessOnly) {\n  let remaining = Number(hours) || 0;\n  let cursor = new Date(start.getTime());\n  while (remaining > 0) {\n    cursor = new Date(cursor.getTime() + 3600000);\n    if (businessOnly) {\n      const wd = localWeekday(cursor, timeZone);\n      if (wd === 'Sat' || wd === 'Sun') continue;\n    }\n    remaining -= 1;\n  }\n  return cursor;\n}\nfunction truthy(v) {\n  const s = String(v == null ? '' : v).trim().toUpperCase();\n  return s === 'TRUE' || s === 'YES' || s === '1';\n}\nfunction blank(v) {\n  return v === null || v === undefined || String(v).trim() === '';\n}\n\nconst row = $('Normalize lead').first().json || {};\nconst now = nowStamp();\nfunction nowStamp() { return new Date().toISOString(); }\nreturn [{ json: {\n  lead_id: row.lead_id,\n  email_normalized: row.email_normalized,\n  email_raw: row.email_raw,\n  full_name: row.full_name,\n  company: row.company || '',\n  phone: row.phone || '',\n  country: row.country || '',\n  company_size: row.company_size || '',\n  message: row.message || '',\n  source: row.source || '',\n  utm_source: row.utm_source || '',\n  utm_campaign: row.utm_campaign || '',\n  consent: row.consent || '',\n  first_seen_at: now,\n  last_seen_at: now,\n  submission_count: 1,\n  status: 'new',\n  score: '',\n  score_reasons: '',\n  route: '',\n  scored_at: '',\n  ai_fit_reason: '',\n  owner_id: '',\n  owner_email: '',\n  assigned_at: '',\n  followup_due_at: '',\n  last_contacted_at: '',\n  last_reminder_date: '',\n  reminder_count: '',\n  reply_draft_id: '',\n  reply_draft_created_at: '',\n  outcome: '',\n  notes: '',\n  updated_at: now,\n  schema_version: 'ild-1',\n  from_webhook: row.from_webhook,\n  notify_email: row.notify_email,\n  notify_channel: row.notify_channel || 'email',\n  slack_channel_id: row.slack_channel_id || '',\n  result: 'created',\n} }];\n"
       },
       "notes": "Run Once for All Items.",
       "onError": "continueErrorOutput",
@@ -1514,64 +1514,72 @@
       "id": "74a6bc93-ab58-4d3f-ad04-7b8c029da936"
     },
     {
-      "name": "Respond created",
-      "type": "n8n-nodes-base.respondToWebhook",
-      "typeVersion": 1.5,
+      "name": "Webhook result created",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
       "parameters": {
-        "respondWith": "json",
-        "responseBody": "={{ { \"ok\": true, \"result\": \"created\" } }}",
-        "options": {}
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "return [{ json: { ok: true, result: \"created\" } }];"
       },
+      "notes": "Run Once for All Items. Webhook last-node JSON response.",
+      "onError": "continueErrorOutput",
       "position": [
         9100,
         200
       ],
-      "id": "d021baa5-e507-4306-a73e-c28c4376371b"
+      "id": "fc62d8c1-b857-4650-ac18-189f8cb8e022"
     },
     {
-      "name": "Respond duplicate",
-      "type": "n8n-nodes-base.respondToWebhook",
-      "typeVersion": 1.5,
+      "name": "Webhook result duplicate",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
       "parameters": {
-        "respondWith": "json",
-        "responseBody": "={{ { \"ok\": true, \"result\": \"duplicate\" } }}",
-        "options": {}
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "return [{ json: { ok: true, result: \"duplicate\" } }];"
       },
+      "notes": "Run Once for All Items. Webhook last-node JSON response.",
+      "onError": "continueErrorOutput",
       "position": [
         9360,
         200
       ],
-      "id": "39712578-4ab5-4526-a1ed-92949426cf18"
+      "id": "e2753ff4-ada2-4bbf-a438-89cebbfbb255"
     },
     {
-      "name": "Respond replayed",
-      "type": "n8n-nodes-base.respondToWebhook",
-      "typeVersion": 1.5,
+      "name": "Webhook result replayed",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
       "parameters": {
-        "respondWith": "json",
-        "responseBody": "={{ { \"ok\": true, \"result\": \"replayed\" } }}",
-        "options": {}
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "return [{ json: { ok: true, result: \"replayed\" } }];"
       },
+      "notes": "Run Once for All Items. Webhook last-node JSON response.",
+      "onError": "continueErrorOutput",
       "position": [
         9620,
         200
       ],
-      "id": "c2f25383-4822-40f5-a46c-02f5940bce0e"
+      "id": "ad020c70-ec39-4d98-a96c-f2c614cd7d71"
     },
     {
-      "name": "Respond rejected",
-      "type": "n8n-nodes-base.respondToWebhook",
-      "typeVersion": 1.5,
+      "name": "Webhook result rejected",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
       "parameters": {
-        "respondWith": "json",
-        "responseBody": "={{ { \"ok\": true, \"result\": \"rejected\" } }}",
-        "options": {}
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "return [{ json: { ok: true, result: \"rejected\" } }];"
       },
+      "notes": "Run Once for All Items. Webhook last-node JSON response.",
+      "onError": "continueErrorOutput",
       "position": [
         9880,
         200
       ],
-      "id": "877c747f-4de8-4953-a70a-6a2246092de9"
+      "id": "4fc3dd35-a6d8-43e3-a8b9-4e52ad7cab46"
     },
     {
       "name": "Form created done",
@@ -2088,7 +2096,7 @@
       "main": [
         [
           {
-            "node": "Respond created",
+            "node": "Webhook result created",
             "type": "main",
             "index": 0
           }
@@ -2106,7 +2114,7 @@
       "main": [
         [
           {
-            "node": "Respond duplicate",
+            "node": "Webhook result duplicate",
             "type": "main",
             "index": 0
           }
@@ -2124,7 +2132,7 @@
       "main": [
         [
           {
-            "node": "Respond replayed",
+            "node": "Webhook result replayed",
             "type": "main",
             "index": 0
           }
@@ -2142,7 +2150,7 @@
       "main": [
         [
           {
-            "node": "Respond rejected",
+            "node": "Webhook result rejected",
             "type": "main",
             "index": 0
           }
@@ -2150,6 +2158,54 @@
         [
           {
             "node": "Form rejected done",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook result created": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Format service error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook result duplicate": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Format service error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook result replayed": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Format service error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook result rejected": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Format service error",
             "type": "main",
             "index": 0
           }
