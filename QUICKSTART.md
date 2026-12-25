@@ -7,9 +7,11 @@
    - `YOUR_SPREADSHEET_ID` in the Set nodes
    - `YOUR_NOTIFY_EMAIL` in Free 1 and Free 2
    - `YOUR_REMINDER_EMAIL` in Free 3
-5. Free 1 webhook responses use Respond to Webhook. The production URL is your own `YOUR_WEBHOOK_URL`. If you leave the webhook without authentication, anyone who knows the URL can submit data.
+5. Free 1 webhook responses use the last node's JSON, `{ "ok": true, "result": "created" }` and the matching duplicate, replayed, or rejected result. The production URL is your own `YOUR_WEBHOOK_URL`. If you leave the webhook without authentication, anyone who knows the URL can submit data. The n8n Form Trigger is a separate intake path and does not use a Respond to Webhook node.
 6. Run Free 1 with the payloads in `test-data/synthetic-test-payloads.json`.
 7. Run Free 2, then Free 3, with the sample Leads rows.
 8. Code nodes use JavaScript. Date checks use the timezone in the Set node, default `Asia/Taipei`. Set the Schedule Trigger to the same timezone.
 
-Not yet tested in a clean n8n environment. Import into a test instance before activating.
+All three free workflows (`free-1-intake.json`, `free-2-score-route.json`, and `free-3-overdue-reminder.json`) were imported into a clean self-hosted local n8n 2.50.20 instance running Node v24.24.0, with 0 unrecognized nodes. They then passed a local mock-transport dry-run covering T1–T6, Form Trigger, free-2 scoring and routing plus an idempotency re-run, and free-3 overdue reminder plus a same-day idempotency re-run.
+
+Live Google Sheets OAuth2, live Gmail OAuth2, and n8n Cloud have not yet been verified end-to-end with real credentials. Import into a test instance before activating.

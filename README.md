@@ -50,7 +50,7 @@ Gmail dot and plus-tag variants are treated as different emails.
 - Scores are based on your rules and do not predict closed deals.
 - If a reminder digest is sent but marking the row fails, the lead may be reminded again the next day.
 - Code nodes use JavaScript and do not load external modules.
-- These free workflows have not yet been run end to end with real credentials in a clean n8n environment. Import them into a test instance before activating.
+- All three free workflows (`free-1-intake.json`, `free-2-score-route.json`, and `free-3-overdue-reminder.json`) were imported into a clean self-hosted local n8n 2.50.20 (Node v24.24.0) with 0 unrecognized nodes, and passed a local mock-transport dry-run covering T1–T6, Form Trigger, free-2 scoring and routing plus an idempotency re-run, and free-3 overdue reminder plus a same-day idempotency re-run. Live Google Sheets OAuth2, live Gmail OAuth2, and n8n Cloud have not yet been verified end-to-end with real credentials. Import them into a test instance before activating.
 
 ## Full pack
 
