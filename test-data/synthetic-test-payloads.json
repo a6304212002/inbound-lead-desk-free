@@ -1,0 +1,139 @@
+{
+  "T1": {
+    "source_event_id": "evt_test_0001",
+    "name": "Alex Chen",
+    "email": " Alex.Chen@Example.COM ",
+    "company": "Northwind Sample Co.",
+    "phone": "+886 2 5550 0101",
+    "country": "tw",
+    "company_size": 45,
+    "message": "We would like a quote and a demo for 40 seats.",
+    "source": "website_form",
+    "utm_source": "newsletter",
+    "utm_campaign": "winter-sample",
+    "consent": true,
+    "website_url_confirm": ""
+  },
+  "T2": {
+    "source_event_id": "evt_test_0002",
+    "name": "Alex Chen",
+    "email": "alex.chen@example.com",
+    "company": "Northwind Sample Co.",
+    "message": "Following up on my earlier request.",
+    "source": "website_form"
+  },
+  "T3": {
+    "source_event_id": "evt_test_0001",
+    "name": "Alex Chen",
+    "email": " Alex.Chen@Example.COM ",
+    "company": "Northwind Sample Co.",
+    "phone": "+886 2 5550 0101",
+    "country": "tw",
+    "company_size": 45,
+    "message": "We would like a quote and a demo for 40 seats.",
+    "source": "website_form",
+    "utm_source": "newsletter",
+    "utm_campaign": "winter-sample",
+    "consent": true,
+    "website_url_confirm": ""
+  },
+  "T4": {
+    "source_event_id": "evt_test_0004",
+    "name": "Blair Morgan",
+    "email": "",
+    "company": "Contoso Sample Ltd.",
+    "message": "Please contact me.",
+    "source": "website_form"
+  },
+  "T4b": {
+    "source_event_id": "evt_test_0004b",
+    "name": "Blair Morgan",
+    "email": "   ",
+    "company": "Contoso Sample Ltd.",
+    "message": "Please contact me.",
+    "source": "website_form"
+  },
+  "T5": {
+    "source_event_id": "evt_test_0005",
+    "name": "Casey Lin",
+    "email": "casey.lin(at)example.com",
+    "message": "Pricing question",
+    "source": "website_form"
+  },
+  "T6": {
+    "source_event_id": "evt_test_0006",
+    "name": "Bot Sample",
+    "email": "bot@example.net",
+    "message": "buy now",
+    "website_url_confirm": "http://spam.example.org"
+  },
+  "score_rows": [
+    {
+      "lead_id": "LD-ddcdb9cb3146",
+      "email_normalized": "alex.chen@example.com",
+      "full_name": "Alex Chen",
+      "company": "Northwind Sample Co.",
+      "country": "TW",
+      "company_size": 45,
+      "message": "quote and demo for 40 seats",
+      "source": "website_form",
+      "status": "new",
+      "expected_route": "qualified"
+    },
+    {
+      "lead_id": "LD-4c6cb703d1e3",
+      "email_normalized": "dana.wu@example.org",
+      "full_name": "Dana Wu",
+      "company": "Fabrikam Sample",
+      "country": "JP",
+      "company_size": 8,
+      "message": "Can you share pricing?",
+      "source": "n8n_form",
+      "status": "new",
+      "expected_route": "qualified",
+      "expected_score": 70
+    },
+    {
+      "lead_id": "LD-d964df8e0cd3",
+      "email_normalized": "erin.free@example.net",
+      "full_name": "Erin Free",
+      "country": "US",
+      "message": "Looking for a job opening",
+      "source": "website_form",
+      "status": "new",
+      "expected_route": "low_fit"
+    },
+    {
+      "lead_id": "LD-dd070d885b75",
+      "email_normalized": "frank.ho@example.com",
+      "full_name": "Frank Ho",
+      "company": "Tailspin Sample",
+      "country": "SG",
+      "company_size": 120,
+      "message": "Need a proposal this week",
+      "source": "partner_form",
+      "status": "new",
+      "expected_route": "qualified"
+    },
+    {
+      "lead_id": "",
+      "email_normalized": "",
+      "full_name": "Gina Bad Row",
+      "message": "test",
+      "source": "import",
+      "status": "new",
+      "expected_route": "row_invalid"
+    }
+  ],
+  "owners_inactive": {
+    "owner_id": "OWN-04",
+    "owner_name": "Sample Owner D",
+    "owner_email": "owner-d@example.com",
+    "routes": "qualified",
+    "countries": "TW",
+    "priority": 1,
+    "max_open_leads": 5,
+    "active": "FALSE",
+    "is_fallback": "FALSE"
+  }
+}

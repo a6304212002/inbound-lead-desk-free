@@ -1,0 +1,4 @@
+error_id,occurred_at,workflow,node,lead_key,error_code,error_summary,retryable,payload_excerpt,resolved,execution_id
+ER-20261221T092000-01,2026-12-21T09:20:00+08:00,p1,Required fields present,unknown,missing_required,Missing required field email,FALSE,name=Blair Morgan; email=,FALSE,1004
+ER-20261221T092500-01,2026-12-21T09:25:00+08:00,p1,Email format valid,casey.lin(at)example.com,invalid_email,Email format is invalid,FALSE,email=casey.lin(at)example.com,FALSE,1005
+ER-20261222T090000-01,2026-12-22T09:00:00+08:00,free-3,Send reminder digest,LD-ddcdb9cb3146,notify_failed,Reminder digest could not be sent,TRUE,,FALSE,1006

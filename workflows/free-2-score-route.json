@@ -1,0 +1,1595 @@
+{
+  "name": "Score and Route Inbound Leads with Rules in Google Sheets",
+  "nodes": [
+    {
+      "name": "Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -520,
+        -420
+      ],
+      "parameters": {
+        "content": "### How it works\nThis workflow helps small sales teams that keep inbound leads in Google Sheets and still choose who to contact first by hand.\n\nEvery hour, or when run manually, it reads Leads rows with status new. Each row is scored from 0 to 100 with transparent rules: company name, company email domain, target country, company size, positive keywords, phone number, and negative keywords. score_reasons lists the rules that fired.\n\nA Switch node routes each lead to qualified, review, or low_fit. The workflow writes score, reasons, route, and status scored. It then sends one digest of qualified leads from this run, and sends nothing if none qualified.\n\nThe score is a sorting aid, not a prediction of closed deals. Rows without a valid email are logged to Error_Log once and skipped.\n\n### Setup\n1. Connect Google Sheets and Gmail credentials.\n2. Use the Leads tab from the intake template.\n3. In Set scoring rules, enter countries, thresholds, keywords, YOUR_SPREADSHEET_ID, and YOUR_NOTIFY_EMAIL.\n4. Run manually with the sample rows, then check score, route, and status.\n\n### Customization\nAdjust points and thresholds to match your sales process. This free template covers scoring and routing only.",
+        "height": 560,
+        "width": 480,
+        "color": 1
+      },
+      "id": "81ec7476-ace8-4ee0-a7bf-0822fa3bd3c3"
+    },
+    {
+      "name": "Section load",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -520,
+        180
+      ],
+      "parameters": {
+        "content": "## 1. Load unscored leads\nReads only rows with status new, so reruns skip leads that were already scored.",
+        "height": 160,
+        "width": 300,
+        "color": 7
+      },
+      "id": "e78525b9-5eb6-494f-a03c-26c48f87883f"
+    },
+    {
+      "name": "Section score",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -520,
+        380
+      ],
+      "parameters": {
+        "content": "## 2. Score with rules\nApplies the editable rules and records which rules fired in score_reasons.",
+        "height": 160,
+        "width": 300,
+        "color": 7
+      },
+      "id": "b087f6d4-c617-4b23-a2af-e5af1c2c5572"
+    },
+    {
+      "name": "Section route",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -520,
+        580
+      ],
+      "parameters": {
+        "content": "## 3. Route and write back\nRoutes each lead to qualified, review, or low_fit and sets status to scored.",
+        "height": 160,
+        "width": 300,
+        "color": 7
+      },
+      "id": "7bd9e15b-cf39-4b6e-a927-df990992d689"
+    },
+    {
+      "name": "Section digest",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -520,
+        780
+      ],
+      "parameters": {
+        "content": "## 4. Notify without empty emails\nSends one digest of qualified leads. Nothing is sent when no lead qualified.",
+        "height": 160,
+        "width": 300,
+        "color": 7
+      },
+      "id": "9f11a377-c625-4c33-a014-2c910d66c8d9"
+    },
+    {
+      "name": "Section errors",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -520,
+        980
+      ],
+      "parameters": {
+        "content": "## 5. Error handling\nInvalid rows are logged once and skipped. A failed write leaves the row as new.",
+        "height": 160,
+        "width": 300,
+        "color": 7
+      },
+      "id": "f3089f0e-28ac-49d9-a6a8-ae1d09dd6f87"
+    },
+    {
+      "name": "Check hourly",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 1,
+              "triggerAtMinute": 0
+            }
+          ]
+        }
+      },
+      "position": [
+        0,
+        200
+      ],
+      "id": "ca3470d9-4a20-4ec0-a942-dfc1260aa9f5"
+    },
+    {
+      "name": "Run manually for testing",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "parameters": {},
+      "position": [
+        260,
+        200
+      ],
+      "id": "d8822298-badd-406c-a977-e9893b3b015b"
+    },
+    {
+      "name": "Set scoring rules",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "3bbabeb4-20d6-41f1-a260-310c912b69af",
+              "name": "spreadsheet_id",
+              "value": "YOUR_SPREADSHEET_ID",
+              "type": "string"
+            },
+            {
+              "id": "13d1f033-64b0-4b62-a68b-7912d29e8460",
+              "name": "notify_email",
+              "value": "YOUR_NOTIFY_EMAIL",
+              "type": "string"
+            },
+            {
+              "id": "c7da4fd7-b832-4266-ac65-4af37595501e",
+              "name": "target_countries",
+              "value": "TW,JP,SG",
+              "type": "string"
+            },
+            {
+              "id": "74d298a3-134c-43c6-abff-34db4bcea9c6",
+              "name": "company_size_threshold",
+              "value": "20",
+              "type": "string"
+            },
+            {
+              "id": "7d29fc08-0627-42ae-a8a2-53a0db2b834b",
+              "name": "positive_keywords",
+              "value": "quote,pricing,demo,proposal",
+              "type": "string"
+            },
+            {
+              "id": "cd1e8234-2af6-40f6-a0f9-18ac152ff5b4",
+              "name": "negative_keywords",
+              "value": "job,seo service,guest post",
+              "type": "string"
+            },
+            {
+              "id": "35a36833-7a71-4dde-a200-df311c074a70",
+              "name": "free_email_domains",
+              "value": "gmail.com,yahoo.com,outlook.com,hotmail.com",
+              "type": "string"
+            },
+            {
+              "id": "886c903c-5f1f-42f5-a60b-aa1376b38579",
+              "name": "qualified_threshold",
+              "value": "60",
+              "type": "string"
+            },
+            {
+              "id": "179daad9-c4a6-4c34-ad27-cee3d1271303",
+              "name": "review_threshold",
+              "value": "35",
+              "type": "string"
+            },
+            {
+              "id": "352deffd-20ba-4f03-a4a9-60611704c90a",
+              "name": "timezone",
+              "value": "Asia/Taipei",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "position": [
+        520,
+        200
+      ],
+      "id": "53cdbb35-f436-436d-a6fc-1e1e36122f7c"
+    },
+    {
+      "name": "Read Error_Log",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "parameters": {
+        "authentication": "oAuth2",
+        "resource": "sheet",
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_SPREADSHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Error_Log",
+          "mode": "name"
+        },
+        "options": {
+          "outputFormatting": {
+            "values": {
+              "general": "FORMATTED_VALUE",
+              "date": "FORMATTED_STRING"
+            }
+          }
+        }
+      },
+      "alwaysOutputData": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "onError": "continueErrorOutput",
+      "position": [
+        780,
+        200
+      ],
+      "id": "be7008ce-4777-436f-a563-4c5e55d3f704"
+    },
+    {
+      "name": "Read new leads",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "parameters": {
+        "authentication": "oAuth2",
+        "resource": "sheet",
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_SPREADSHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Leads",
+          "mode": "name"
+        },
+        "options": {
+          "outputFormatting": {
+            "values": {
+              "general": "FORMATTED_VALUE",
+              "date": "FORMATTED_STRING"
+            }
+          },
+          "returnFirstMatch": false
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "status",
+              "lookupValue": "new"
+            }
+          ]
+        },
+        "combineFilters": "AND"
+      },
+      "alwaysOutputData": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "onError": "continueErrorOutput",
+      "position": [
+        1040,
+        200
+      ],
+      "id": "dc09f722-bd67-407c-ae7b-dc2188f14389"
+    },
+    {
+      "name": "Keep new leads",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const rows = $input.all().map((i) => i.json || {}).filter((r) => r.status === 'new' && (r.lead_id || r.email_normalized || r.full_name));\nif (!rows.length) return [{ json: { empty_marker: true } }];\nreturn rows.map((r) => ({ json: r }));"
+      },
+      "notes": "Run Once for All Items.",
+      "onError": "continueErrorOutput",
+      "position": [
+        1300,
+        200
+      ],
+      "id": "738ceb8b-5164-41cd-a069-d67c458706a4"
+    },
+    {
+      "name": "Any new leads",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "7df39970-a794-4dd3-a6f1-9c1465bb47c5",
+              "leftValue": "={{ !$json.empty_marker }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "position": [
+        1560,
+        200
+      ],
+      "id": "5714dcfc-8af6-4fc8-abaa-a664a6afd3f2"
+    },
+    {
+      "name": "Nothing to score",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "parameters": {},
+      "position": [
+        1820,
+        200
+      ],
+      "id": "caf5c787-6059-4c79-abbf-bef8713e03c5"
+    },
+    {
+      "name": "Process one lead at a time",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "parameters": {
+        "batchSize": 1,
+        "options": {}
+      },
+      "position": [
+        2080,
+        200
+      ],
+      "id": "1c6a6bd6-5d04-4540-a733-cd47751d9f88"
+    },
+    {
+      "name": "Row has valid email",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "8c1a6d6f-aa2d-4c76-a3e6-8818f1ca2e1a",
+              "leftValue": "={{ $json.email_normalized }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "position": [
+        2340,
+        200
+      ],
+      "id": "de89a85b-463f-4ebf-a75c-a1ccfb792a06"
+    },
+    {
+      "name": "Apply scoring rules",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "language": "javaScript",
+        "jsCode": "function parseWhen(value) {\n  if (value === null || value === undefined || value === '') return null;\n  if (typeof value === 'number' && Number.isFinite(value)) {\n    const ms = Math.round((value - 25569) * 86400 * 1000);\n    const d = new Date(ms);\n    return Number.isNaN(d.getTime()) ? null : d;\n  }\n  const s = String(value).trim();\n  if (!s) return null;\n  if (/^\\d+(\\.\\d+)?$/.test(s)) {\n    const n = Number(s);\n    const ms = Math.round((n - 25569) * 86400 * 1000);\n    const d = new Date(ms);\n    return Number.isNaN(d.getTime()) ? null : d;\n  }\n  const d = new Date(s);\n  return Number.isNaN(d.getTime()) ? null : d;\n}\nfunction zonedParts(date, timeZone) {\n  const fmt = new Intl.DateTimeFormat('en-US', {\n    timeZone: timeZone || 'UTC',\n    year: 'numeric', month: '2-digit', day: '2-digit', weekday: 'short',\n    hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23'\n  });\n  const parts = {};\n  for (const p of fmt.formatToParts(date)) parts[p.type] = p.value;\n  return parts;\n}\nfunction localDate(date, timeZone) {\n  const p = zonedParts(date, timeZone);\n  return p.year + '-' + p.month + '-' + p.day;\n}\nfunction localWeekday(date, timeZone) {\n  return zonedParts(date, timeZone).weekday;\n}\nfunction isoWeekKeyFromYmd(ymd) {\n  const bits = String(ymd).split('-').map(Number);\n  const date = new Date(Date.UTC(bits[0], bits[1] - 1, bits[2]));\n  const day = date.getUTCDay() || 7;\n  date.setUTCDate(date.getUTCDate() + 4 - day);\n  const yearStart = new Date(Date.UTC(date.getUTCFullYear(), 0, 1));\n  const week = Math.ceil((((date - yearStart) / 86400000) + 1) / 7);\n  return date.getUTCFullYear() + '-W' + String(week).padStart(2, '0');\n}\nfunction addHoursSkippingWeekend(start, hours, timeZone, businessOnly) {\n  let remaining = Number(hours) || 0;\n  let cursor = new Date(start.getTime());\n  while (remaining > 0) {\n    cursor = new Date(cursor.getTime() + 3600000);\n    if (businessOnly) {\n      const wd = localWeekday(cursor, timeZone);\n      if (wd === 'Sat' || wd === 'Sun') continue;\n    }\n    remaining -= 1;\n  }\n  return cursor;\n}\nfunction truthy(v) {\n  const s = String(v == null ? '' : v).trim().toUpperCase();\n  return s === 'TRUE' || s === 'YES' || s === '1';\n}\nfunction blank(v) {\n  return v === null || v === undefined || String(v).trim() === '';\n}\n\nfunction splitList(v) {\n  return String(v || '').split(',').map((s) => s.trim()).filter(Boolean);\n}\nfunction hasKeyword(message, keyword) {\n  const text = String(message || '').toLowerCase();\n  const key = String(keyword || '').trim().toLowerCase().replace(/\\s+/g, ' ');\n  if (!key) return false;\n  if (key.includes(' ')) return text.replace(/\\s+/g, ' ').includes(key);\n  const re = new RegExp('(^|[^a-z0-9])' + key.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&') + '([^a-z0-9]|$)', 'i');\n  return re.test(text);\n}\nconst lead = $input.first().json || {};\nconst rules = $('Set scoring rules').first().json || {};\nconst cfgNode = [];\nconst cfg = { ...rules };\nfor (const row of cfgNode) if (row && row.key) cfg[row.key] = row.value;\nlet score = 0;\nconst reasons = [];\nif (!blank(lead.company)) { score += 15; reasons.push('company present'); }\nconst domain = String(lead.email_normalized || '').split('@')[1] || '';\nconst free = splitList(cfg.free_email_domains).map((s) => s.toLowerCase());\nif (domain && !free.includes(domain.toLowerCase())) { score += 15; reasons.push('company email domain'); }\nconst targets = splitList(cfg.target_countries).map((s) => s.toUpperCase());\nif (lead.country && targets.includes(String(lead.country).toUpperCase())) { score += 20; reasons.push('target country'); }\nconst size = Number(lead.company_size);\nconst threshold = Number(cfg.company_size_threshold || 20);\nif (Number.isFinite(size) && size >= threshold) { score += 15; reasons.push('company size'); }\nfor (const kw of splitList(cfg.positive_keywords)) {\n  if (hasKeyword(lead.message, kw)) { score += 20; reasons.push('positive keyword'); break; }\n}\nif (!blank(lead.phone)) { score += 5; reasons.push('phone present'); }\nfor (const kw of splitList(cfg.negative_keywords)) {\n  if (hasKeyword(lead.message, kw)) { score -= 40; reasons.push('negative keyword'); break; }\n}\nif (score < 0) score = 0;\nif (score > 100) score = 100;\nconst qualified = Number(cfg.qualified_threshold || 60);\nconst review = Number(cfg.review_threshold || 35);\nlet route = 'low_fit';\nif (score >= qualified) route = 'qualified';\nelse if (score >= review) route = 'review';\nreturn { json: {\n  ...lead,\n  score,\n  score_reasons: reasons.join(' ; '),\n  route,\n  scored_at: new Date().toISOString(),\n  status: 'scored',\n  updated_at: new Date().toISOString(),\n} };\n"
+      },
+      "notes": "Run Once for Each Item.",
+      "onError": "continueErrorOutput",
+      "position": [
+        2600,
+        200
+      ],
+      "id": "37431a22-aba8-4de1-a1c0-6fab74ec0b75"
+    },
+    {
+      "name": "Route by score",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.5,
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "e578c6c6-9f79-40b4-a1e4-a55c493d2862",
+                    "leftValue": "={{ $json.route }}",
+                    "rightValue": "qualified",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "qualified"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "f069eb6b-1c16-465f-a80e-d5c0c4289d73",
+                    "leftValue": "={{ $json.route }}",
+                    "rightValue": "review",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "review"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "a627d7e6-e975-424f-a886-7c3757e5eb47",
+                    "leftValue": "={{ $json.route }}",
+                    "rightValue": "low_fit",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "low_fit"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "none"
+        }
+      },
+      "position": [
+        2860,
+        200
+      ],
+      "id": "f107576f-2953-4e5e-a038-a50d48b464d8"
+    },
+    {
+      "name": "Write score and route",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "parameters": {
+        "authentication": "oAuth2",
+        "resource": "sheet",
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_SPREADSHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Leads",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "lead_id"
+          ],
+          "value": {
+            "lead_id": "={{ $json.lead_id }}",
+            "score": "={{ $json.score }}",
+            "score_reasons": "={{ $json.score_reasons }}",
+            "route": "={{ $json.route }}",
+            "scored_at": "={{ $json.scored_at }}",
+            "status": "scored",
+            "updated_at": "={{ $json.updated_at }}"
+          },
+          "schema": [
+            {
+              "id": "lead_id",
+              "displayName": "lead_id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "email_normalized",
+              "displayName": "email_normalized",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "email_raw",
+              "displayName": "email_raw",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "full_name",
+              "displayName": "full_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "company",
+              "displayName": "company",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "phone",
+              "displayName": "phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "country",
+              "displayName": "country",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "company_size",
+              "displayName": "company_size",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "message",
+              "displayName": "message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "source",
+              "displayName": "source",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "utm_source",
+              "displayName": "utm_source",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "utm_campaign",
+              "displayName": "utm_campaign",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "consent",
+              "displayName": "consent",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "first_seen_at",
+              "displayName": "first_seen_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "last_seen_at",
+              "displayName": "last_seen_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "submission_count",
+              "displayName": "submission_count",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "score",
+              "displayName": "score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "score_reasons",
+              "displayName": "score_reasons",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "route",
+              "displayName": "route",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "scored_at",
+              "displayName": "scored_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "ai_fit_reason",
+              "displayName": "ai_fit_reason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "owner_id",
+              "displayName": "owner_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "owner_email",
+              "displayName": "owner_email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "assigned_at",
+              "displayName": "assigned_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "followup_due_at",
+              "displayName": "followup_due_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "last_contacted_at",
+              "displayName": "last_contacted_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "last_reminder_date",
+              "displayName": "last_reminder_date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "reminder_count",
+              "displayName": "reminder_count",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "reply_draft_id",
+              "displayName": "reply_draft_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "reply_draft_created_at",
+              "displayName": "reply_draft_created_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "outcome",
+              "displayName": "outcome",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "notes",
+              "displayName": "notes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "updated_at",
+              "displayName": "updated_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "schema_version",
+              "displayName": "schema_version",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            }
+          ]
+        },
+        "options": {
+          "cellFormat": "RAW"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "onError": "continueErrorOutput",
+      "position": [
+        3120,
+        200
+      ],
+      "id": "a02ce0a5-f92b-4f6d-a633-06aa8b79d097"
+    },
+    {
+      "name": "Prepare scoring log",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const row = $input.first().json || {};\nconst exec = String(($execution && $execution.id) || '');\nreturn [{ json: {\n  activity_id: 'AC-' + exec + '-01',\n  occurred_at: new Date().toISOString(),\n  idempotency_key: \"score:\" + $json.lead_id,\n  lead_id: row.lead_id || '',\n  workflow: 'free-2',\n  event_type: 'scored',\n  detail: \"Lead scored\",\n  execution_id: exec,\n  from_webhook: row.from_webhook,\n  result: row.result || '',\n  notify_email: row.notify_email,\n  notify_channel: row.notify_channel,\n  full_name: row.full_name,\n  email_normalized: row.email_normalized,\n  company: row.company,\n} }];\n"
+      },
+      "notes": "Run Once for All Items.",
+      "onError": "continueErrorOutput",
+      "position": [
+        3380,
+        200
+      ],
+      "id": "7f390d75-4689-41a3-a336-6663363100a0"
+    },
+    {
+      "name": "Log scoring",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "parameters": {
+        "authentication": "oAuth2",
+        "resource": "sheet",
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_SPREADSHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Activity_Log",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "schema": []
+        },
+        "options": {
+          "cellFormat": "RAW",
+          "useAppend": true
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "onError": "continueErrorOutput",
+      "position": [
+        3640,
+        200
+      ],
+      "id": "742aa7aa-be82-4625-a128-2efe911f8362"
+    },
+    {
+      "name": "Prepare invalid row",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "language": "javaScript",
+        "jsCode": "function parseWhen(value) {\n  if (value === null || value === undefined || value === '') return null;\n  if (typeof value === 'number' && Number.isFinite(value)) {\n    const ms = Math.round((value - 25569) * 86400 * 1000);\n    const d = new Date(ms);\n    return Number.isNaN(d.getTime()) ? null : d;\n  }\n  const s = String(value).trim();\n  if (!s) return null;\n  if (/^\\d+(\\.\\d+)?$/.test(s)) {\n    const n = Number(s);\n    const ms = Math.round((n - 25569) * 86400 * 1000);\n    const d = new Date(ms);\n    return Number.isNaN(d.getTime()) ? null : d;\n  }\n  const d = new Date(s);\n  return Number.isNaN(d.getTime()) ? null : d;\n}\nfunction zonedParts(date, timeZone) {\n  const fmt = new Intl.DateTimeFormat('en-US', {\n    timeZone: timeZone || 'UTC',\n    year: 'numeric', month: '2-digit', day: '2-digit', weekday: 'short',\n    hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23'\n  });\n  const parts = {};\n  for (const p of fmt.formatToParts(date)) parts[p.type] = p.value;\n  return parts;\n}\nfunction localDate(date, timeZone) {\n  const p = zonedParts(date, timeZone);\n  return p.year + '-' + p.month + '-' + p.day;\n}\nfunction localWeekday(date, timeZone) {\n  return zonedParts(date, timeZone).weekday;\n}\nfunction isoWeekKeyFromYmd(ymd) {\n  const bits = String(ymd).split('-').map(Number);\n  const date = new Date(Date.UTC(bits[0], bits[1] - 1, bits[2]));\n  const day = date.getUTCDay() || 7;\n  date.setUTCDate(date.getUTCDate() + 4 - day);\n  const yearStart = new Date(Date.UTC(date.getUTCFullYear(), 0, 1));\n  const week = Math.ceil((((date - yearStart) / 86400000) + 1) / 7);\n  return date.getUTCFullYear() + '-W' + String(week).padStart(2, '0');\n}\nfunction addHoursSkippingWeekend(start, hours, timeZone, businessOnly) {\n  let remaining = Number(hours) || 0;\n  let cursor = new Date(start.getTime());\n  while (remaining > 0) {\n    cursor = new Date(cursor.getTime() + 3600000);\n    if (businessOnly) {\n      const wd = localWeekday(cursor, timeZone);\n      if (wd === 'Sat' || wd === 'Sun') continue;\n    }\n    remaining -= 1;\n  }\n  return cursor;\n}\nfunction truthy(v) {\n  const s = String(v == null ? '' : v).trim().toUpperCase();\n  return s === 'TRUE' || s === 'YES' || s === '1';\n}\nfunction blank(v) {\n  return v === null || v === undefined || String(v).trim() === '';\n}\n\nfunction sha256Hex(message) {\n  function rotr(n, x) { return (x >>> n) | (x << (32 - n)); }\n  function toBytes(str) {\n    const bytes = [];\n    for (let i = 0; i < str.length; i++) {\n      let c = str.charCodeAt(i);\n      if (c < 128) {\n        bytes.push(c);\n      } else if (c < 2048) {\n        bytes.push(192 | (c >> 6), 128 | (c & 63));\n      } else if (c >= 55296 && c <= 56319 && i + 1 < str.length) {\n        const c2 = str.charCodeAt(++i);\n        const cp = 65536 + ((c & 1023) << 10) + (c2 & 1023);\n        bytes.push(240 | (cp >> 18), 128 | ((cp >> 12) & 63), 128 | ((cp >> 6) & 63), 128 | (cp & 63));\n      } else {\n        bytes.push(224 | (c >> 12), 128 | ((c >> 6) & 63), 128 | (c & 63));\n      }\n    }\n    return bytes;\n  }\n  const K = [\n    0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,\n    0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,\n    0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,\n    0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,\n    0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,\n    0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,\n    0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,\n    0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2\n  ];\n  const bytes = toBytes(String(message));\n  const bitLen = bytes.length * 8;\n  bytes.push(0x80);\n  while ((bytes.length % 64) !== 56) bytes.push(0);\n  for (let i = 7; i >= 0; i--) bytes.push((bitLen / Math.pow(2, i * 8)) & 0xff);\n  let h0 = 0x6a09e667, h1 = 0xbb67ae85, h2 = 0x3c6ef372, h3 = 0xa54ff53a;\n  let h4 = 0x510e527f, h5 = 0x9b05688c, h6 = 0x1f83d9ab, h7 = 0x5be0cd19;\n  for (let offset = 0; offset < bytes.length; offset += 64) {\n    const w = new Array(64);\n    for (let i = 0; i < 16; i++) {\n      const j = offset + i * 4;\n      w[i] = ((bytes[j] << 24) | (bytes[j + 1] << 16) | (bytes[j + 2] << 8) | bytes[j + 3]) >>> 0;\n    }\n    for (let i = 16; i < 64; i++) {\n      const s0 = rotr(7, w[i - 15]) ^ rotr(18, w[i - 15]) ^ (w[i - 15] >>> 3);\n      const s1 = rotr(17, w[i - 2]) ^ rotr(19, w[i - 2]) ^ (w[i - 2] >>> 10);\n      w[i] = (w[i - 16] + s0 + w[i - 7] + s1) >>> 0;\n    }\n    let a = h0, b = h1, c = h2, d = h3, e = h4, f = h5, g = h6, h = h7;\n    for (let i = 0; i < 64; i++) {\n      const S1 = rotr(6, e) ^ rotr(11, e) ^ rotr(25, e);\n      const ch = (e & f) ^ (~e & g);\n      const temp1 = (h + S1 + ch + K[i] + w[i]) >>> 0;\n      const S0 = rotr(2, a) ^ rotr(13, a) ^ rotr(22, a);\n      const maj = (a & b) ^ (a & c) ^ (b & c);\n      const temp2 = (S0 + maj) >>> 0;\n      h = g; g = f; f = e; e = (d + temp1) >>> 0;\n      d = c; c = b; b = a; a = (temp1 + temp2) >>> 0;\n    }\n    h0 = (h0 + a) >>> 0; h1 = (h1 + b) >>> 0; h2 = (h2 + c) >>> 0; h3 = (h3 + d) >>> 0;\n    h4 = (h4 + e) >>> 0; h5 = (h5 + f) >>> 0; h6 = (h6 + g) >>> 0; h7 = (h7 + h) >>> 0;\n  }\n  return [h0, h1, h2, h3, h4, h5, h6, h7].map((n) => n.toString(16).padStart(8, '0')).join('');\n}\nfunction shortHash(text) {\n  return sha256Hex(String(text)).slice(0, 12);\n}\nfunction leadKeyOf(row) {\n  if (!blank(row.lead_id)) return String(row.lead_id).trim();\n  if (!blank(row.email_normalized)) return String(row.email_normalized).trim();\n  if (!blank(row.email)) return String(row.email).trim().toLowerCase();\n  const basis = [row.full_name, row.message, row.source, row.row_number].map((v) => String(v || '')).join('|');\n  return 'row:' + shortHash(basis || 'unknown');\n}\n\nfunction executionId() {\n  try { return String($execution.id || ''); } catch (e) { return ''; }\n}\nfunction nowIso() {\n  return new Date().toISOString();\n}\nfunction sanitizeSummary(text) {\n  return String(text || '')\n    .replace(/Bearer\\s+\\S+/gi, 'Bearer [redacted]')\n    .replace(/Basic\\s+\\S+/gi, 'Basic [redacted]')\n    .slice(0, 400);\n}\nfunction statusFromError(err) {\n  if (!err || typeof err !== 'object') return 0;\n  const candidates = [err.httpCode, err.statusCode, err.status, err.code, err.cause && err.cause.httpCode];\n  for (const c of candidates) {\n    const n = Number(c);\n    if (n >= 400 && n <= 599) return n;\n  }\n  const msg = String(err.message || err.description || '');\n  const m = msg.match(/\\b(400|401|403|429|5\\d\\d)\\b/);\n  return m ? Number(m[1]) : 0;\n}\nfunction classifyServiceError(err) {\n  const status = statusFromError(err);\n  const retryable = !(status === 400 || status === 401 || status === 403);\n  let summary = sanitizeSummary((err && (err.message || err.description)) || 'Service request failed');\n  if (status) summary = 'HTTP ' + status + ': ' + summary;\n  if (status === 401 || status === 403) summary += ' Reconnect the credential and try again.';\n  return { status, retryable, summary };\n}\nfunction alreadyOpenError(rows, leadKey, errorCode) {\n  return (rows || []).some((r) => String(r.lead_key || '') === String(leadKey) && String(r.error_code || '') === String(errorCode) && String(r.resolved || '').toUpperCase() !== 'TRUE');\n}\nfunction makeErrorRow(fields) {\n  const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\\.\\d+Z$/, '');\n  return {\n    error_id: 'ER-' + stamp + '-01',\n    occurred_at: nowIso(),\n    workflow: fields.workflow,\n    node: fields.node,\n    lead_key: fields.lead_key || 'unknown',\n    error_code: fields.error_code,\n    error_summary: sanitizeSummary(fields.error_summary),\n    retryable: fields.retryable ? 'TRUE' : 'FALSE',\n    payload_excerpt: String(fields.payload_excerpt || '').slice(0, 500),\n    resolved: 'FALSE',\n    execution_id: executionId(),\n  };\n}\n\nconst lead = $input.first().json || {};\nlet errorRows = [];\ntry { errorRows = $('Read Error_Log').all().map((i) => i.json || {}).filter((r) => r.error_id || r.lead_key); } catch (e) { errorRows = []; }\nconst lead_key = leadKeyOf(lead);\nif (alreadyOpenError(errorRows, lead_key, 'row_invalid')) {\n  return { json: { skip_write: true, lead_key } };\n}\nreturn { json: {\n  skip_write: false,\n  ...makeErrorRow({\n    workflow: 'free-2',\n    node: 'Append Error_Log (invalid row)',\n    lead_key,\n    error_code: 'row_invalid',\n    error_summary: 'Lead row is missing a usable email or required identity',\n    retryable: false,\n    payload_excerpt: 'lead_id=' + (lead.lead_id || '') + '; email=' + (lead.email_normalized || ''),\n  }),\n} };\n"
+      },
+      "notes": "Run Once for Each Item.",
+      "onError": "continueErrorOutput",
+      "position": [
+        3900,
+        200
+      ],
+      "id": "a55ca320-3ce1-4a78-a3dd-5084bbba6b37"
+    },
+    {
+      "name": "Should write invalid row",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "dc7fed9a-d75a-43d5-a348-579d5cc1cb72",
+              "leftValue": "={{ !$json.skip_write }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "position": [
+        4160,
+        200
+      ],
+      "id": "c20de095-ac38-48c5-a8b2-c671a5419d95"
+    },
+    {
+      "name": "Append Error_Log (invalid row)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "parameters": {
+        "authentication": "oAuth2",
+        "resource": "sheet",
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_SPREADSHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Error_Log",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "schema": []
+        },
+        "options": {
+          "cellFormat": "RAW",
+          "useAppend": true
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "onError": "continueErrorOutput",
+      "position": [
+        4420,
+        200
+      ],
+      "id": "419aeb56-72b1-4fa9-a24b-210a5f6dbfb0"
+    },
+    {
+      "name": "Skip duplicate invalid row",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "parameters": {},
+      "position": [
+        4680,
+        200
+      ],
+      "id": "229d61cf-457d-4526-a17a-02ca4738ed85"
+    },
+    {
+      "name": "Collect qualified leads",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const rows = [];\ntry {\n  for (const item of $('Write score and route').all()) {\n    if (item.json && item.json.route === 'qualified') rows.push(item.json);\n  }\n} catch (e) {}\nif (!rows.length) return [{ json: { qualified_count: 0, digest_text: '' } }];\nconst lines = rows.map((r) => [r.full_name, r.company, r.email_normalized, r.score, r.score_reasons].join(' | '));\nreturn [{ json: { qualified_count: rows.length, digest_text: lines.join('\\n') } }];\n"
+      },
+      "notes": "Run Once for All Items.",
+      "onError": "continueErrorOutput",
+      "position": [
+        4940,
+        200
+      ],
+      "id": "b9045e69-9919-45bb-a1f3-ec049260a76f"
+    },
+    {
+      "name": "Any qualified leads",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "4280ae1a-dba6-4f99-aeed-a5459f0d40e5",
+              "leftValue": "={{ $json.qualified_count > 0 }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "position": [
+        5200,
+        200
+      ],
+      "id": "678bbe48-9ffc-448b-a723-15061343204a"
+    },
+    {
+      "name": "Send qualified digest",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "parameters": {
+        "resource": "message",
+        "operation": "send",
+        "sendTo": "={{ $(\"Set scoring rules\").item.json.notify_email }}",
+        "subject": "Qualified inbound leads",
+        "emailType": "text",
+        "message": "={{ $json.digest_text }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "onError": "continueErrorOutput",
+      "position": [
+        5460,
+        200
+      ],
+      "id": "1ebee541-9bca-4233-a408-b8b301622e3e"
+    },
+    {
+      "name": "No qualified digest",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "parameters": {},
+      "position": [
+        5720,
+        200
+      ],
+      "id": "1d2ac1c9-ddc5-4f9a-ae11-040f384eed80"
+    },
+    {
+      "name": "Format service error",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "function executionId() {\n  try { return String($execution.id || ''); } catch (e) { return ''; }\n}\nfunction nowIso() {\n  return new Date().toISOString();\n}\nfunction sanitizeSummary(text) {\n  return String(text || '')\n    .replace(/Bearer\\s+\\S+/gi, 'Bearer [redacted]')\n    .replace(/Basic\\s+\\S+/gi, 'Basic [redacted]')\n    .slice(0, 400);\n}\nfunction statusFromError(err) {\n  if (!err || typeof err !== 'object') return 0;\n  const candidates = [err.httpCode, err.statusCode, err.status, err.code, err.cause && err.cause.httpCode];\n  for (const c of candidates) {\n    const n = Number(c);\n    if (n >= 400 && n <= 599) return n;\n  }\n  const msg = String(err.message || err.description || '');\n  const m = msg.match(/\\b(400|401|403|429|5\\d\\d)\\b/);\n  return m ? Number(m[1]) : 0;\n}\nfunction classifyServiceError(err) {\n  const status = statusFromError(err);\n  const retryable = !(status === 400 || status === 401 || status === 403);\n  let summary = sanitizeSummary((err && (err.message || err.description)) || 'Service request failed');\n  if (status) summary = 'HTTP ' + status + ': ' + summary;\n  if (status === 401 || status === 403) summary += ' Reconnect the credential and try again.';\n  return { status, retryable, summary };\n}\nfunction alreadyOpenError(rows, leadKey, errorCode) {\n  return (rows || []).some((r) => String(r.lead_key || '') === String(leadKey) && String(r.error_code || '') === String(errorCode) && String(r.resolved || '').toUpperCase() !== 'TRUE');\n}\nfunction makeErrorRow(fields) {\n  const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\\.\\d+Z$/, '');\n  return {\n    error_id: 'ER-' + stamp + '-01',\n    occurred_at: nowIso(),\n    workflow: fields.workflow,\n    node: fields.node,\n    lead_key: fields.lead_key || 'unknown',\n    error_code: fields.error_code,\n    error_summary: sanitizeSummary(fields.error_summary),\n    retryable: fields.retryable ? 'TRUE' : 'FALSE',\n    payload_excerpt: String(fields.payload_excerpt || '').slice(0, 500),\n    resolved: 'FALSE',\n    execution_id: executionId(),\n  };\n}\n\nconst item = $input.first().json || {};\nconst err = item.error || item;\nconst classified = classifyServiceError(err);\nconst lead_key = item.lead_id || item.email_normalized || item.lead_key || 'unknown';\nreturn [{ json: makeErrorRow({\n  workflow: 'free-2',\n  node: 'Format service error',\n  lead_key,\n  error_code: item.notify_error ? 'notify_failed' : 'sheets_failed',\n  error_summary: classified.summary,\n  retryable: classified.retryable,\n  payload_excerpt: '',\n}) }];\n"
+      },
+      "notes": "Run Once for All Items.",
+      "onError": "continueErrorOutput",
+      "position": [
+        5980,
+        200
+      ],
+      "id": "0c3dffe4-0fc5-4114-a775-f2b5e55e8121"
+    },
+    {
+      "name": "Append Error_Log (service failure)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "parameters": {
+        "authentication": "oAuth2",
+        "resource": "sheet",
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_SPREADSHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Error_Log",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "schema": []
+        },
+        "options": {
+          "cellFormat": "RAW",
+          "useAppend": true
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "onError": "continueErrorOutput",
+      "position": [
+        6240,
+        200
+      ],
+      "id": "0cc75871-4f68-401f-a991-9cb50136353d"
+    },
+    {
+      "name": "Stop because Error_Log write failed",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "parameters": {
+        "errorType": "errorMessage",
+        "errorMessage": "Error_Log could not be written"
+      },
+      "position": [
+        6500,
+        200
+      ],
+      "id": "24f0f241-a823-4c8f-a15a-cb99ce84b6bc"
+    },
+    {
+      "name": "Mark notify failure",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "function executionId() {\n  try { return String($execution.id || ''); } catch (e) { return ''; }\n}\nfunction nowIso() {\n  return new Date().toISOString();\n}\nfunction sanitizeSummary(text) {\n  return String(text || '')\n    .replace(/Bearer\\s+\\S+/gi, 'Bearer [redacted]')\n    .replace(/Basic\\s+\\S+/gi, 'Basic [redacted]')\n    .slice(0, 400);\n}\nfunction statusFromError(err) {\n  if (!err || typeof err !== 'object') return 0;\n  const candidates = [err.httpCode, err.statusCode, err.status, err.code, err.cause && err.cause.httpCode];\n  for (const c of candidates) {\n    const n = Number(c);\n    if (n >= 400 && n <= 599) return n;\n  }\n  const msg = String(err.message || err.description || '');\n  const m = msg.match(/\\b(400|401|403|429|5\\d\\d)\\b/);\n  return m ? Number(m[1]) : 0;\n}\nfunction classifyServiceError(err) {\n  const status = statusFromError(err);\n  const retryable = !(status === 400 || status === 401 || status === 403);\n  let summary = sanitizeSummary((err && (err.message || err.description)) || 'Service request failed');\n  if (status) summary = 'HTTP ' + status + ': ' + summary;\n  if (status === 401 || status === 403) summary += ' Reconnect the credential and try again.';\n  return { status, retryable, summary };\n}\nfunction alreadyOpenError(rows, leadKey, errorCode) {\n  return (rows || []).some((r) => String(r.lead_key || '') === String(leadKey) && String(r.error_code || '') === String(errorCode) && String(r.resolved || '').toUpperCase() !== 'TRUE');\n}\nfunction makeErrorRow(fields) {\n  const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\\.\\d+Z$/, '');\n  return {\n    error_id: 'ER-' + stamp + '-01',\n    occurred_at: nowIso(),\n    workflow: fields.workflow,\n    node: fields.node,\n    lead_key: fields.lead_key || 'unknown',\n    error_code: fields.error_code,\n    error_summary: sanitizeSummary(fields.error_summary),\n    retryable: fields.retryable ? 'TRUE' : 'FALSE',\n    payload_excerpt: String(fields.payload_excerpt || '').slice(0, 500),\n    resolved: 'FALSE',\n    execution_id: executionId(),\n  };\n}\n\nconst item = $input.first().json || {};\nconst err = item.error || item;\nconst classified = classifyServiceError(err);\nconst lead_key = item.lead_id || item.email_normalized || item.lead_key || 'unknown';\nreturn [{ json: makeErrorRow({\n  workflow: 'free-2',\n  node: 'Send qualified digest',\n  lead_key,\n  error_code: 'notify_failed',\n  error_summary: classified.summary,\n  retryable: classified.retryable,\n  payload_excerpt: '',\n}) }];\n"
+      },
+      "notes": "Run Once for All Items.",
+      "onError": "continueErrorOutput",
+      "position": [
+        6760,
+        200
+      ],
+      "id": "24bf6039-ea14-4400-a14b-c3e5ebf0ca3a"
+    }
+  ],
+  "connections": {
+    "Check hourly": {
+      "main": [
+        [
+          {
+            "node": "Set scoring rules",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run manually for testing": {
+      "main": [
+        [
+          {
+            "node": "Set scoring rules",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set scoring rules": {
+      "main": [
+        [
+          {
+            "node": "Read Error_Log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Error_Log": {
+      "main": [
+        [
+          {
+            "node": "Read new leads",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Format service error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read new leads": {
+      "main": [
+        [
+          {
+            "node": "Keep new leads",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Format service error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Keep new leads": {
+      "main": [
+        [
+          {
+            "node": "Any new leads",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Format service error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Any new leads": {
+      "main": [
+        [
+          {
+            "node": "Process one lead at a time",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Nothing to score",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Process one lead at a time": {
+      "main": [
+        [
+          {
+            "node": "Collect qualified leads",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Row has valid email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Row has valid email": {
+      "main": [
+        [
+          {
+            "node": "Apply scoring rules",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Prepare invalid row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Apply scoring rules": {
+      "main": [
+        [
+          {
+            "node": "Route by score",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Format service error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route by score": {
+      "main": [
+        [
+          {
+            "node": "Write score and route",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Write score and route",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Write score and route",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write score and route": {
+      "main": [
+        [
+          {
+            "node": "Prepare scoring log",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Format service error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare scoring log": {
+      "main": [
+        [
+          {
+            "node": "Log scoring",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Format service error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log scoring": {
+      "main": [
+        [
+          {
+            "node": "Process one lead at a time",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Format service error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare invalid row": {
+      "main": [
+        [
+          {
+            "node": "Should write invalid row",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Format service error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Should write invalid row": {
+      "main": [
+        [
+          {
+            "node": "Append Error_Log (invalid row)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Skip duplicate invalid row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append Error_Log (invalid row)": {
+      "main": [
+        [
+          {
+            "node": "Process one lead at a time",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Format service error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Skip duplicate invalid row": {
+      "main": [
+        [
+          {
+            "node": "Process one lead at a time",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Collect qualified leads": {
+      "main": [
+        [
+          {
+            "node": "Any qualified leads",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Format service error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Any qualified leads": {
+      "main": [
+        [
+          {
+            "node": "Send qualified digest",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No qualified digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send qualified digest": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Mark notify failure",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark notify failure": {
+      "main": [
+        [
+          {
+            "node": "Append Error_Log (service failure)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format service error": {
+      "main": [
+        [
+          {
+            "node": "Append Error_Log (service failure)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append Error_Log (service failure)": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Stop because Error_Log write failed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Taipei"
+  },
+  "meta": {}
+}

@@ -1,0 +1,4 @@
+activity_id,occurred_at,idempotency_key,lead_id,workflow,event_type,detail,execution_id
+AC-1001-01,2026-12-21T09:15:00+08:00,intake:evt_test_0001,LD-ddcdb9cb3146,p1,intake_created,New lead from website_form,1001
+AC-1002-01,2026-12-22T08:30:00+08:00,intake:evt_test_0002,LD-4c6cb703d1e3,p1,intake_duplicate,Existing email submitted again,1002
+AC-1003-01,2026-12-22T08:31:00+08:00,intake:evt_test_0001,,p1,intake_replayed,Replayed source_event_id ignored,1003
