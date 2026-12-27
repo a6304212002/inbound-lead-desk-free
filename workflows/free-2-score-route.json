@@ -1036,7 +1036,7 @@
       "parameters": {
         "mode": "runOnceForAllItems",
         "language": "javaScript",
-        "jsCode": "const rows = [];\ntry {\n  for (const item of $('Write score and route').all()) {\n    if (item.json && item.json.route === 'qualified') rows.push(item.json);\n  }\n} catch (e) {}\nif (!rows.length) return [{ json: { qualified_count: 0, digest_text: '' } }];\nconst lines = rows.map((r) => [r.full_name, r.company, r.email_normalized, r.score, r.score_reasons].join(' | '));\nreturn [{ json: { qualified_count: rows.length, digest_text: lines.join('\\n') } }];\n"
+        "jsCode": "function allNodeRuns(name) {\n  const rows = [];\n  for (let runIndex = 0; ; runIndex++) {\n    let batch;\n    try {\n      batch = $(name).all(0, runIndex);\n    } catch (e) {\n      break;\n    }\n    if (!Array.isArray(batch) || batch.length === 0) continue;\n    rows.push(...batch);\n  }\n  if (!rows.length) {\n    try { rows.push(...$(name).all()); } catch (e) {}\n  }\n  return rows;\n}\nconst rows = [];\ntry {\n  for (const item of allNodeRuns('Apply scoring rules')) {\n    if (item.json && item.json.route === 'qualified') rows.push(item.json);\n  }\n} catch (e) {}\nif (!rows.length) return [{ json: { qualified_count: 0, digest_text: '' } }];\nconst lines = rows.map((r) => [r.full_name, r.company, r.email_normalized, r.score, r.score_reasons].join(' | '));\nreturn [{ json: { qualified_count: rows.length, digest_text: lines.join('\\n') } }];\n"
       },
       "notes": "Run Once for All Items.",
       "onError": "continueErrorOutput",
