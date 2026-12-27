@@ -24,6 +24,6 @@ Then continue with these steps:
 7. Run Free 2, then Free 3, with the sample Leads rows.
 8. Code nodes use JavaScript. Date checks use the timezone in the Set node, default `Asia/Taipei`. Set the Schedule Trigger to the same timezone.
 
-All three free workflows (`free-1-intake.json`, `free-2-score-route.json`, and `free-3-overdue-reminder.json`) were imported into a clean self-hosted local n8n 2.50.20 instance running Node v24.24.0, with 0 unrecognized nodes. They then passed a local mock-transport dry-run covering T1–T6, Form Trigger, free-2 scoring and routing plus an idempotency re-run, and free-3 overdue reminder plus a same-day idempotency re-run.
+All three free workflows (`free-1-intake.json`, `free-2-score-route.json`, and `free-3-overdue-reminder.json`) were imported into a clean self-hosted local n8n 2.50.20 instance running Node v24.24.0, with 0 unrecognized nodes. They then passed a local mock-transport dry-run covering T1–T6, Form Trigger, free-2 scoring and routing plus an idempotency re-run, and free-3 overdue reminder plus a same-day idempotency re-run. `free-1-intake.json` was then updated for n8n 3.x (Gmail nodes at typeVersion 2.3, unused code removed): it was tested on self-hosted n8n 3.7.6 (import plus mock runs for a new lead, a duplicate lead, and an incomplete submission) and still imports on n8n 2.50.20.
 
 Live Google Sheets OAuth2, live Gmail OAuth2, and n8n Cloud have not yet been verified end-to-end with real credentials. Import into a test instance before activating.
