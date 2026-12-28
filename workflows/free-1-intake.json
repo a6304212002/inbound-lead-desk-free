@@ -10,7 +10,7 @@
         -420
       ],
       "parameters": {
-        "content": "### How it works\nThis workflow helps small B2B teams collect inbound enquiries from a website form or the n8n form into one Google Sheet.\n\nEach submission is trimmed and the email is lowercased. A filled honeypot, a missing required field, or an invalid email is written to Error_Log. A repeated source_event_id is ignored as a replay.\n\nThe normalized email is the duplicate key. A new email is added to Leads with status new and the owner gets one notification. An existing email updates last_seen_at and submission_count, and no new notification is sent.\n\nLimitation: identical submissions at the same moment can still create two rows, because Google Sheets has no transaction lock.\n\nTested on n8n 3.7.6; imports on 2.50.x.\n\n### Setup\n1. Connect Google Sheets and Gmail credentials.\n2. Create tabs named Leads, Activity_Log, and Error_Log. The first write can create each header row. Exact headers are listed in the Warning note.\n3. In Set intake defaults, replace YOUR_SPREADSHEET_ID and YOUR_NOTIFY_EMAIL.\n4. Point the website form to YOUR_WEBHOOK_URL, or share the n8n form URL.\n\n### Customization\nChange required_fields, timezone, or honeypot_field in Set intake defaults. required_fields is comma-separated; unknown names are ignored, and email stays required. timezone is recorded only and does not change timestamps.",
+        "content": "### How it works\nThis workflow helps small B2B teams collect inbound enquiries from a website form or the n8n form into one Google Sheet.\n\nEach submission is trimmed and the email is lowercased. A filled honeypot, a missing required field, or an invalid email is written to Error_Log. A repeated source_event_id is ignored as a replay.\n\nThe normalized email is the duplicate key. A new email is added to Leads with status new and the owner gets one notification. An existing email updates last_seen_at and submission_count, and no new notification is sent.\n\nLimitation: identical submissions at the same moment can still create two rows, because Google Sheets has no transaction lock.\n\nTested on self-hosted n8n 3.0.0, 3.4.1, 3.6.8 and 3.7.6 (real import and mock-transport runs). Imports on self-hosted n8n 2.50.20 (import only; 3.x recommended). n8n Cloud and live Google OAuth2 have not been verified.\n\n### Setup\n1. Connect Google Sheets and Gmail credentials.\n2. Create tabs named Leads, Activity_Log, and Error_Log. The first write can create each header row. Exact headers are listed in the Warning note.\n3. In Set intake defaults, replace YOUR_SPREADSHEET_ID and YOUR_NOTIFY_EMAIL.\n4. Point the website form to YOUR_WEBHOOK_URL, or share the n8n form URL.\n\n### Customization\nChange required_fields, timezone, or honeypot_field in Set intake defaults. required_fields is comma-separated; unknown names are ignored, and email stays required. timezone is recorded only and does not change timestamps.",
         "height": 700,
         "width": 480,
         "color": 1
@@ -116,7 +116,7 @@
     {
       "name": "Lead form",
       "type": "n8n-nodes-base.formTrigger",
-      "typeVersion": 2.8,
+      "typeVersion": 2.6,
       "webhookId": "2c9e7b44-1d58-4a6f-8e03-5b7c1d9a40e2",
       "parameters": {
         "formTitle": "Inbound lead form",
@@ -186,7 +186,7 @@
     {
       "name": "Website form webhook",
       "type": "n8n-nodes-base.webhook",
-      "typeVersion": 2.3,
+      "typeVersion": 2.2,
       "webhookId": "8f3c1a20-6b14-4d2e-9c71-2a0b7e4d91f1",
       "parameters": {
         "httpMethod": "POST",
@@ -1160,7 +1160,7 @@
     {
       "name": "Notify owner of new lead",
       "type": "n8n-nodes-base.gmail",
-      "typeVersion": 2.3,
+      "typeVersion": 2.2,
       "parameters": {
         "resource": "message",
         "operation": "send",
@@ -1274,7 +1274,7 @@
     {
       "name": "Notify incomplete submission",
       "type": "n8n-nodes-base.gmail",
-      "typeVersion": 2.3,
+      "typeVersion": 2.2,
       "parameters": {
         "resource": "message",
         "operation": "send",
