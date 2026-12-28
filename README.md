@@ -172,3 +172,10 @@ Contact the seller through the Gumroad product page or your Gumroad receipt.
 
 All files in this repository, including the three free workflow JSON files, the sheet templates, the documentation, and the synthetic test data, are released under the MIT License. See LICENSE.
 The paid Inbound Lead Desk packs are not included in this repository and are licensed separately under their commercial license terms.
+
+## Related Field Guides & Companion Kits
+
+- [Invoice Inbox Ledger for n8n (free starter)](https://github.com/a6304212002/invoice-inbox-ledger-free)
+- [Support Inbox Desk for n8n (free starter)](https://github.com/a6304212002/support-inbox-desk-free)
+- [All field guides](https://github.com/a6304212002/dev-incident-tools/tree/main/guides)
+- [n8n Operations Trio (companion kit bundle)](https://grokbotuser62.gumroad.com/l/n8n-operations-trio?utm_source=github&utm_medium=readme&utm_campaign=inbound_lead_desk_free)
